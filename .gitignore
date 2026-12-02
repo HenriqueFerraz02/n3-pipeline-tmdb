@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+spark-warehouse/
+metastore_db/
+derby.log
+# dados gerados (o CSV completo tem ~500 MB)
+data/raw/
+data/trusted/
+data/rejeitados/
+saidas/
+!saidas/.gitkeep
+.venv/

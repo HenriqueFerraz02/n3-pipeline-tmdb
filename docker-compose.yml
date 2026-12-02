@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: tmdb-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_dados:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Interface web para mostrar as coleções na apresentação: http://localhost:8081
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: tmdb-mongo-express
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017
+      ME_CONFIG_BASICAUTH: "false"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  pipeline:
+    build: .
+    container_name: tmdb-pipeline
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: tmdb
+    volumes:
+      - ./data:/app/data
+      - ./saidas:/app/saidas
+    depends_on:
+      mongo:
+        condition: service_healthy
+    profiles: ["pipeline"]   # só roda quando chamado: docker compose run --rm pipeline ...
+
+volumes:
+  mongo_dados:
